@@ -54,9 +54,16 @@ void* glXGetProcAddress(const char* name) {
     return dlsym((void*)(~(uintptr_t)0), real_func_name.c_str());
 #else
 
-    void* proc = nullptr;
-
-    proc = dlsym(RTLD_DEFAULT, real_func_name.c_str());
+    // An Android host may already have exported system GLES or another wrapper.
+    // Resolve our own GL frontend before searching that global namespace.
+    static void* self_library = []() -> void* {
+        static const char library_anchor = 0;
+        Dl_info info{};
+        if (!dladdr(&library_anchor, &info)) return nullptr;
+        return dlopen(info.dli_fname, RTLD_NOW | RTLD_NOLOAD | RTLD_LOCAL);
+    }();
+    void* proc = self_library ? dlsym(self_library, real_func_name.c_str()) : nullptr;
+    if (!proc) proc = dlsym(RTLD_DEFAULT, real_func_name.c_str());
 
     if (!proc) {
         LOG_W("Failed to get OpenGL function: %s", real_func_name.c_str())
