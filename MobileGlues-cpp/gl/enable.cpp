@@ -381,6 +381,37 @@ bool mg_enable_query_int(GLenum pname, GLint* out) {
         *out = n > MG_MAX_DRAW_BUFFERS ? MG_MAX_DRAW_BUFFERS : n;
         return true;
     }
+    case GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT:
+    case GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT:
+    case GL_TEXTURE_BUFFER_OFFSET_ALIGNMENT:
+    case GL_MIN_MAP_BUFFER_ALIGNMENT: {
+        // An alignment of 0 is never a legal answer: every one of these is a
+        // power of two, and GL_MIN_MAP_BUFFER_ALIGNMENT is at least 64. But
+        // forwarding the query unchanged could hand the application exactly
+        // that. GL_MIN_MAP_BUFFER_ALIGNMENT has no GLES equivalent at all, so
+        // the driver rejects the pname and leaves the output untouched; the
+        // others are rejected the same way when no backend context is current
+        // on the calling thread. The output then reads as whatever the caller
+        // initialised it to -- 0, for the usual zeroed buffer -- and
+        // glGetError reports GL_NO_ERROR by design, so nothing tells the
+        // application the query failed. Minecraft 26.3 trusts the value and
+        // divides by it while initialising its renderer
+        // (DynamicGpuDataStorageMapped), which is a divide-by-zero crash
+        // before the main menu.
+        //
+        // Answer from the driver when it has an answer, and otherwise report
+        // 256: a multiple of every alignment these queries can legally
+        // return on the hardware this layer targets, so offsets rounded to
+        // it stay valid, at the cost of some padding. Never report 0.
+        GLint n = 0;
+        if (GLES.glGetIntegerv) GLES.glGetIntegerv(pname, &n);
+        if (n <= 0) {
+            EN_WARN_ONCE("glGetIntegerv(0x%x): backend reported no alignment, answering 256", pname);
+            n = 256;
+        }
+        *out = n;
+        return true;
+    }
     default:
         return false;
     }
