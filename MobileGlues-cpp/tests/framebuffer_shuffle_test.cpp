@@ -1,3 +1,10 @@
+// MobileGlues - tests/framebuffer_shuffle_test.cpp
+// Copyright (c) 2025-2027 MobileGL-Dev
+// Licensed under the GNU Lesser General Public License v2.1:
+//   https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
+// SPDX-License-Identifier: LGPL-2.1-only
+// End of Source File Header
+
 // Drives the REAL gl/framebuffer.cpp against a fake driver that records which
 // texture is physically attached at each colour attachment point. The question
 // the shuffle has to answer correctly is only ever this one: when the

@@ -1,3 +1,10 @@
+// MobileGlues - tests/uniform_declarations_test.cpp
+// Copyright (c) 2025-2027 MobileGL-Dev
+// Licensed under the GNU Lesser General Public License v2.1:
+//   https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt
+// SPDX-License-Identifier: LGPL-2.1-only
+// End of Source File Header
+
 // Host harness for process_uniform_declarations. Links gl/glsl/uniform_defaults.cpp
 // itself rather than a copy, so the test cannot drift away from the code it checks.
 //
